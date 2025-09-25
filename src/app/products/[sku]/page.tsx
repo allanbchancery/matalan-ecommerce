@@ -3,19 +3,28 @@
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useQuery } from '@apollo/client/react';
+import { GET_PRODUCT } from '@/lib/graphql/queries';
+import { GetProductResponse } from '@/lib/graphql/types';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Button } from '@/components/ui/button';
-import { ProductGrid } from '@/components/product/product-grid';
-import { mockProducts } from '@/lib/mock-data';
 import { StarIcon, TruckIcon, ShieldCheckIcon, ArrowLeftIcon, HeartIcon, ShareIcon } from 'lucide-react';
 
 export default function ProductDetailPage() {
   const params = useParams();
   const sku = params.sku as string;
 
-  // Find the product by SKU
-  const product = mockProducts.find(p => p.sku === sku);
+  // Fetch product from Matalan API
+  const { data, loading, error } = useQuery<GetProductResponse>(GET_PRODUCT, {
+    variables: {
+      sku,
+      currency: 'GBP',
+      shippingDestination: 'GB',
+    },
+  });
+
+  const product = data?.product;
 
   if (!product) {
     return (
@@ -46,9 +55,6 @@ export default function ProductDetailPage() {
     ? Math.round((1 - parseFloat(mainVariant.price.price.amount) / parseFloat(mainVariant.price.rrp.amount)) * 100)
     : 0;
 
-  // Get related products (excluding current product)
-  const relatedProducts = mockProducts.filter(p => p.sku !== sku).slice(0, 4);
-
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -78,6 +84,7 @@ export default function ProductDetailPage() {
                   fill
                   className="object-cover"
                   priority
+                  unoptimized
                 />
                 {hasDiscount && (
                   <div className="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium">
@@ -95,6 +102,7 @@ export default function ProductDetailPage() {
                       alt={`${product.title} ${index + 1}`}
                       fill
                       className="object-cover rounded"
+                      unoptimized
                     />
                   </div>
                 ))}
@@ -186,6 +194,8 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
+
+
               {/* Product Details */}
               <div className="border-t pt-6">
                 <h3 className="text-lg font-semibold mb-4">Product Details</h3>
@@ -206,14 +216,6 @@ export default function ProductDetailPage() {
               </div>
             </div>
           </div>
-
-          {/* Related Products */}
-          {relatedProducts.length > 0 && (
-            <div className="mt-16 border-t pt-16">
-              <h2 className="text-2xl font-bold mb-8">You Might Also Like</h2>
-              <ProductGrid products={relatedProducts} loading={false} />
-            </div>
-          )}
         </div>
       </main>
 

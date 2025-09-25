@@ -27,6 +27,15 @@ interface ProductCardProps {
       };
       inStock: boolean;
       availabilityMessage: string;
+      content?: Array<{
+        key: string;
+        value: {
+          value?: string;
+          content?: {
+            content: string;
+          };
+        };
+      }>;
     }>;
     brand?: {
       name: string;
@@ -35,6 +44,14 @@ interface ProductCardProps {
       total: number;
       averageScore: number;
     };
+    options?: Array<{
+      key: string;
+      localizedKey?: string;
+      choices: Array<{
+        key: string;
+        title: string;
+      }>;
+    }>;
   };
 }
 
@@ -54,6 +71,7 @@ export function ProductCard({ product }: ProductCardProps) {
               fill
               className="object-cover group-hover:scale-105 transition-transform duration-200"
               sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+              unoptimized
             />
           )}
           {!mainVariant.inStock && (

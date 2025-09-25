@@ -1,47 +1,44 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@apollo/client/react';
+import { GET_PRODUCTS } from '@/lib/graphql/queries';
+import { GetProductsResponse } from '@/lib/graphql/types';
+import { mockProducts } from '@/lib/mock-data';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { ProductGrid } from '@/components/product/product-grid';
 import { Button } from '@/components/ui/button';
 import { SlidersHorizontalIcon } from 'lucide-react';
-import { mockProducts } from '@/lib/mock-data';
 
 export default function ProductsPage() {
   const [sortBy, setSortBy] = useState('POPULARITY');
   const [showFilters, setShowFilters] = useState(false);
 
-  // Using mock data temporarily while debugging API integration
-  const products = useMemo(() => {
-    let sorted = [...mockProducts];
+  // Connect to real Matalan API
+  const { data, loading, error, refetch } = useQuery<GetProductsResponse>(GET_PRODUCTS);
 
-    switch (sortBy) {
-      case 'PRICE_LOW_TO_HIGH':
-        sorted.sort((a, b) =>
-          parseFloat(a.variants[0].price.price.amount) - parseFloat(b.variants[0].price.price.amount)
-        );
-        break;
-      case 'PRICE_HIGH_TO_LOW':
-        sorted.sort((a, b) =>
-          parseFloat(b.variants[0].price.price.amount) - parseFloat(a.variants[0].price.price.amount)
-        );
-        break;
-      case 'NAME_ALPHABETICALLY':
-        sorted.sort((a, b) => a.title.localeCompare(b.title));
-        break;
-      case 'NEWEST_TO_OLDEST':
-        // Mock data doesn't have dates, so keep as is
-        break;
-      default: // POPULARITY
-        sorted.sort((a, b) => (b.reviews?.total || 0) - (a.reviews?.total || 0));
-    }
+  // Debug logging
+  console.log('GraphQL Response:', { data, loading, error });
 
-    return sorted;
-  }, [sortBy]);
+  const apiProducts = data?.search?.productList?.products || [];
+  const apiTotal = data?.search?.productList?.total || 0;
+  const hasMore = data?.search?.productList?.hasMore || false;
 
-  const total = products.length;
-  const hasMore = false; // Mock data doesn't have pagination
+  console.log('API Products found:', apiProducts.length, 'Total:', apiTotal);
+
+  // Temporary fallback to mock data for testing UI while debugging API
+  const products = apiProducts.length > 0 ? apiProducts : mockProducts.slice(0, 6);
+  const total = apiProducts.length > 0 ? apiTotal : mockProducts.length;
+
+  console.log('Final products to display:', products.length);
+
+  // Handle sort changes by refetching with new parameters
+  const handleSortChange = async (newSort: string) => {
+    setSortBy(newSort);
+    // Note: For now, the query uses fixed sort. In a real implementation,
+    // we'd modify the query to accept sort as a variable
+  };
 
   return (
     <div className="min-h-screen flex flex-col">

@@ -26,7 +26,9 @@ export interface ProductVariant {
     key: string;
     value: {
       value?: string;
-      content?: string;
+      content?: {
+        content: string;
+      };
     };
   }>;
 }

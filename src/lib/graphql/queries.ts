@@ -7,9 +7,9 @@ export const GET_PRODUCTS = gql`
       shippingDestination: GB
       limit: 24
       offset: 0
-      sort: "POPULARITY"
+      sort: POPULARITY
       facets: []
-    }, query: "*") {
+    }, query: "jeans") {
       productList {
         products {
           sku
@@ -87,19 +87,7 @@ export const GET_PRODUCT = gql`
         inStock
         availabilityMessage
         maxPerOrder
-        content(keys: ["description", "features", "specifications"]) {
-          key
-          value {
-            ... on ProductContentStringValue {
-              value
-            }
-            ... on ProductContentRichContentValue {
-              value {
-                content
-              }
-            }
-          }
-        }
+
       }
       options {
         key

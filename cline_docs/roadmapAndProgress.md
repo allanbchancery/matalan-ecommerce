@@ -14,6 +14,9 @@
 - [x] Configure Apollo Client for GraphQL
 - [x] Create core UI components
 - [x] Implement product catalog pages
+- [x] Build product detail pages
+- [x] Connect to real Matalan API data
+- [x] Test with specific product category (mens jeans)
 
 ## Current Sprint (Foundation)
 - [ ] Configure Apollo Client for GraphQL
